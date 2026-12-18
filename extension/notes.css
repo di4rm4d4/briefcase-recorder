@@ -1,0 +1,54 @@
+@import url('brand.css');
+
+html, body { background: var(--bc-surface); }
+main { display: grid; gap: 12px; padding: 16px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.stack { display: grid; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lede { margin: 0; color: var(--bc-text-muted); }
+.steps { display: grid; gap: 8px; margin: 0; padding-left: 20px; font-size: 13px; color: var(--bc-text-muted); }
+.steps b { font-weight: 500; color: var(--bc-text); }
+.meta { margin: 0; }
+
+.results { display: grid; gap: 4px; max-height: 360px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.results button {
+  width: 100%; height: auto; min-height: 40px; padding: 8px 12px; gap: 12px;
+  justify-content: flex-start; text-align: left; border-color: var(--bc-line);
+}
+.results .icon { flex: none; width: 20px; text-align: center; }
+.results .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.results .when { flex: none; }
+
+#prompter { border: 1px solid var(--bc-line); border-radius: var(--bc-radius-tile); overflow: hidden; }
+body.floating #prompter { border: 0; border-radius: 0; }
+
+.prompter { font-size: var(--size, 17px); line-height: 1.45; }
+.strip {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  background: var(--bc-subtle); border-bottom: 1px solid var(--bc-line);
+}
+.strip .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--bc-text-faint); }
+.strip.recording .dot { background: var(--bc-coral); }
+.strip .clock { font: 600 20px/1 var(--bc-font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.strip .state { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--bc-text-muted); }
+.strip button { height: 28px; padding: 0 10px; font-size: 12px; }
+
+.prompter nav { display: flex; align-items: center; gap: 4px; padding: 8px 12px 0; font-size: 12px; color: var(--bc-text-muted); user-select: none; }
+.prompter nav .title { flex: 1; min-width: 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prompter nav button { height: 24px; padding: 0 8px; font-size: 12px; color: var(--bc-text-muted); background: transparent; border-color: transparent; }
+.prompter nav button:hover:not(:disabled) { color: var(--bc-text); border-color: var(--bc-line); }
+.prompter ol { margin: 0; padding: 8px 12px 4px; list-style: none; }
+.prompter li { margin: 0 0 0.55em; padding-left: calc(var(--depth, 0) * 1.1em); overflow-wrap: anywhere; }
+.prompter li.do { font-size: 0.82em; color: var(--bc-accent); }
+.prompter li.do::before { content: '▸ '; }
+.prompter li.bullet::before { content: '• '; color: var(--bc-text-faint); }
+.prompter li.number::before { content: attr(data-number) '. '; color: var(--bc-text-faint); }
+.prompter li.todo::before { content: '☐ '; color: var(--bc-text-faint); }
+.prompter li.todo.checked { color: var(--bc-text-muted); text-decoration: line-through; }
+.prompter li.todo.checked::before { content: '☑ '; }
+.prompter li.quote { margin-left: 2px; padding-left: calc(var(--depth, 0) * 1.1em + 0.6em); color: var(--bc-text-muted); box-shadow: inset 2px 0 0 var(--bc-line-strong); }
+.prompter li.callout { padding: 0.4em 0.6em; border-radius: var(--bc-radius-tile); background: var(--bc-accent-tint); }
+.prompter li.code { font-family: var(--bc-font-mono); font-size: 0.8em; }
+.prompter li.heading { font-weight: 600; }
+.prompter .next { margin: 0; padding: 0 12px 12px; font-size: 12px; color: var(--bc-text-muted); }
+.prompter .empty { margin: 0; padding: 12px; font-size: 14px; color: var(--bc-text-muted); }

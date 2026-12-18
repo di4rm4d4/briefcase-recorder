@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notes · Briefcase recorder</title>
+<link rel="stylesheet" href="notes.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1 class="section-heading">Notes</h1>
+    <span id="connection" class="pill">Not connected</span>
+  </header>
+
+  <p id="message" class="notice" hidden></p>
+
+  <section id="connect" class="stack" hidden>
+    <p class="lede">Connect Notion to read your own notes beside what you are recording. They float over your screen and stay out of the video.</p>
+    <ol class="steps">
+      <li>In Notion, open <b>Settings → Connections → Develop or manage integrations</b> and create an internal integration. Reading content is all it needs.</li>
+      <li>Copy its <b>internal integration secret</b> and paste it below.</li>
+      <li>On each page you want as notes, open <b>••• → Connections</b> and add the integration. Pages inside it come along.</li>
+    </ol>
+    <label class="field">Integration secret
+      <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="ntn_…">
+    </label>
+    <div class="row">
+      <button id="connectButton" class="primary">Connect Notion</button>
+      <a class="button quiet" href="https://www.notion.so/profile/integrations" target="_blank" rel="noreferrer">Open Notion integrations</a>
+    </div>
+    <p class="meta">The secret stays in this browser's extension storage and is only ever sent to Notion.</p>
+  </section>
+
+  <section id="library" class="stack" hidden>
+    <label class="field">Find a note
+      <input id="query" type="text" spellcheck="false" autocomplete="off" placeholder="Search your Notion pages, or paste a page link">
+    </label>
+    <p id="libraryStatus" class="meta"></p>
+    <ul id="results" class="results"></ul>
+    <div class="row">
+      <button id="back" class="quiet" hidden>Back to my note</button>
+      <button id="disconnect" class="quiet">Disconnect Notion</button>
+    </div>
+  </section>
+
+  <section id="reader" class="stack" hidden>
+    <div class="row">
+      <button id="float" class="primary">Float over my screen</button>
+      <button id="refresh">Refresh from Notion</button>
+      <button id="change" class="quiet">Choose another note</button>
+    </div>
+    <p id="source" class="meta"></p>
+    <p id="screenWarning" class="notice warning" hidden>You are set to record your entire screen, so floating notes on that screen will be in the video. Keep them on another display, or record a window instead.</p>
+    <div id="prompter"></div>
+  </section>
+</main>
+<script src="fonts.js"></script>
+<script src="settings.js"></script>
+<script src="notion.js"></script>
+<script src="notes.js"></script>
+</body>
+</html>

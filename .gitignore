@@ -1,0 +1,12 @@
+# Made by native/install.sh with each person's own path
+native/run-host.sh
+native/config.json
+
+# Older single-page prototype, replaced by the extension
+index.html
+
+# Demo data and the packaged copy
+demo-files/
+*.zip
+
+.DS_Store

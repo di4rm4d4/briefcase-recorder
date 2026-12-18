@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Camera</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+  video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  video.mirrored { transform: scaleX(-1); }
+  p {
+    position: absolute; inset: 0; margin: 0; padding: 18%;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    color: #fff; font: 12px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<video id="video" autoplay muted playsinline></video>
+<p id="message" hidden></p>
+<script src="camera.js"></script>
+</body>
+</html>

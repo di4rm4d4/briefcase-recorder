@@ -1,0 +1,205 @@
+@import url('fonts.css');
+
+:root {
+  color-scheme: light dark;
+  --bc-canvas: #F1F4F5;
+  --bc-surface: #FFFFFF;
+  --bc-subtle: #F1F4F5;
+  --bc-line: #DCE5E7;
+  --bc-line-strong: #C9D5D8;
+  --bc-text: #14252D;
+  --bc-text-muted: #51646D;
+  --bc-text-faint: #7C8D94;
+  --bc-accent: #2E7480;
+  --bc-accent-tint: #EAF3F2;
+  --bc-tonal: #E2EDEF;
+  --bc-tonal-hover: #D4E5E8;
+  --bc-action: #2E7480;
+  --bc-action-hover: #255F69;
+  --bc-action-text: #FFFFFF;
+  --bc-hover: #F1F4F5;
+  --bc-input-edge: #A9B8BD;
+  --bc-checkbox-edge: #7F939A;
+  --bc-coral: #D98D79;
+  --bc-positive: #1F6B4F;
+  --bc-positive-tint: #E4F2EA;
+  --bc-warning: #8A5A12;
+  --bc-warning-tint: #FBF0DC;
+  --bc-negative: #A63A2C;
+  --bc-negative-tint: #FBE9E5;
+  --bc-info: #2C5A86;
+  --bc-info-tint: #E6EEF7;
+  --bc-neutral: #51646D;
+  --bc-neutral-tint: #E8EEF0;
+  --bc-font-display: Manrope, 'Helvetica Neue', Arial, sans-serif;
+  --bc-font-body: Geist, 'Helvetica Neue', Arial, sans-serif;
+  --bc-font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bc-radius-control: 4px;
+  --bc-radius-tile: 8px;
+  --bc-radius-panel: 12px;
+  --bc-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bc-canvas: #0A1418;
+    --bc-surface: #14252D;
+    --bc-subtle: #1A2E36;
+    --bc-line: #2C444D;
+    --bc-line-strong: #38535D;
+    --bc-text: #EEF4F5;
+    --bc-text-muted: #A3B4BA;
+    --bc-text-faint: #7F939A;
+    --bc-accent: #81CBC8;
+    --bc-accent-tint: rgba(129, 203, 200, 0.1);
+    --bc-tonal: rgba(129, 203, 200, 0.14);
+    --bc-tonal-hover: rgba(129, 203, 200, 0.22);
+    --bc-action-hover: #367F8C;
+    --bc-hover: #20343C;
+    --bc-input-edge: #4A6670;
+    --bc-checkbox-edge: #6A8690;
+    --bc-positive: #7FD1A8;
+    --bc-positive-tint: rgba(127, 209, 168, 0.14);
+    --bc-warning: #F0C674;
+    --bc-warning-tint: rgba(240, 198, 116, 0.14);
+    --bc-negative: #F2A093;
+    --bc-negative-tint: rgba(242, 160, 147, 0.14);
+    --bc-info: #9CC3EA;
+    --bc-info-tint: rgba(156, 195, 234, 0.14);
+    --bc-neutral: #BACBD0;
+    --bc-neutral-tint: rgba(186, 203, 208, 0.14);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bc-surface);
+  color: var(--bc-text);
+}
+
+body {
+  font: 400 14px/1.5 var(--bc-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] { display: none !important; }
+
+.page-title {
+  margin: 0;
+  font: 600 32px/1.1 var(--bc-font-display);
+  letter-spacing: -0.035em;
+}
+
+.section-heading {
+  margin: 0;
+  font: 600 16px/1.3 var(--bc-font-display);
+  letter-spacing: -0.02em;
+}
+
+.meta { font-size: 12px; line-height: 1.4; color: var(--bc-text-muted); }
+
+.label {
+  font: 500 10.5px/1.4 var(--bc-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bc-text-muted);
+}
+
+.numerals { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  font: 500 14px/1.5 var(--bc-font-body);
+  color: var(--bc-text);
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-input-edge);
+  border-radius: var(--bc-radius-control);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms var(--bc-ease), border-color 150ms var(--bc-ease);
+}
+button:hover:not(:disabled), .button:hover { background: var(--bc-hover); }
+button.primary {
+  color: var(--bc-action-text);
+  background: var(--bc-action);
+  border-color: var(--bc-action);
+}
+button.primary:hover:not(:disabled) { background: var(--bc-action-hover); border-color: var(--bc-action-hover); }
+button.quiet { border-color: transparent; background: transparent; color: var(--bc-text-muted); }
+button.quiet:hover:not(:disabled) { background: var(--bc-hover); color: var(--bc-text); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.block { width: 100%; }
+
+:is(button, .button, select, input, textarea, summary):focus-visible {
+  outline: 2px solid var(--bc-accent);
+  outline-offset: 2px;
+}
+
+select, input[type='text'], input[type='password'], textarea {
+  width: 100%;
+  font: 400 14px/1.5 var(--bc-font-body);
+  color: var(--bc-text);
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-input-edge);
+  border-radius: var(--bc-radius-control);
+}
+select, input[type='text'], input[type='password'] { height: 36px; padding: 0 8px; }
+textarea { padding: 8px 12px; resize: vertical; }
+::placeholder { color: var(--bc-text-faint); }
+select:disabled, input:disabled, textarea:disabled { opacity: 0.5; }
+
+input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--bc-accent);
+}
+
+.field { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(--bc-text-muted); }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--bc-text); cursor: pointer; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--pill-text, var(--bc-neutral));
+  background: var(--pill-tint, var(--bc-neutral-tint));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pill-text, var(--bc-neutral)) 14%, transparent);
+}
+.pill.info { --pill-text: var(--bc-info); --pill-tint: var(--bc-info-tint); }
+.pill.positive { --pill-text: var(--bc-positive); --pill-tint: var(--bc-positive-tint); }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bc-coral); }
+
+.notice {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--bc-radius-tile);
+  font-size: 13px;
+  color: var(--notice-text, var(--bc-negative));
+  background: var(--notice-tint, var(--bc-negative-tint));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--notice-text, var(--bc-negative)) 14%, transparent);
+}
+.notice.warning { --notice-text: var(--bc-warning); --notice-tint: var(--bc-warning-tint); }
+.notice p { margin: 0 0 8px; }
+
+.panel {
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-line);
+  border-radius: var(--bc-radius-panel);
+}
+
+.lockup { display: block; height: auto; }

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit brief · Briefcase recorder</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  html, body { background: var(--bc-canvas); }
+  main { max-width: 1240px; margin: 0 auto; padding: 40px 32px 72px; }
+  .lockup { margin-bottom: 32px; }
+  .lede { max-width: 620px; margin: 12px 0 32px; color: var(--bc-text-muted); }
+  .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  @media (max-width: 960px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+  .stack { display: grid; gap: 16px; }
+  .panel { padding: 24px; display: grid; gap: 16px; }
+  .panel > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; margin: 0; font-size: 13px; }
+  .facts dt { color: var(--bc-text-muted); }
+  .facts dd { margin: 0; overflow-wrap: anywhere; }
+  .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+  @media (max-width: 560px) { .choices { grid-template-columns: minmax(0, 1fr); } }
+  .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 560px) { .fields { grid-template-columns: minmax(0, 1fr); } }
+  #prompt, #runLog {
+    margin: 0; padding: 16px; overflow: auto;
+    font: 400 13px/1.55 var(--bc-font-body); white-space: pre-wrap; overflow-wrap: anywhere;
+    background: var(--bc-subtle); border: 1px solid var(--bc-line); border-radius: var(--bc-radius-tile);
+  }
+  #prompt { max-height: 40vh; }
+  #runLog { max-height: 32vh; font: 400 12px/1.55 var(--bc-font-mono); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #feedback { margin-left: 4px; }
+  .empty { color: var(--bc-text-muted); margin: 0; }
+  .hint { margin: 0; }
+  .setup { display: grid; gap: 8px; }
+  .setup code {
+    display: block; padding: 8px 12px; overflow-wrap: anywhere; font: 400 12px/1.5 var(--bc-font-mono);
+    background: var(--bc-subtle); border: 1px solid var(--bc-line); border-radius: var(--bc-radius-tile);
+  }
+  details.terminal > summary { cursor: pointer; }
+  details.terminal > div { display: grid; gap: 12px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <picture>
+    <source srcset="brand/briefcase-lockup-white.svg" media="(prefers-color-scheme: dark)">
+    <img class="lockup" src="brand/briefcase-lockup-ink.svg" alt="Briefcase" width="132" height="22">
+  </picture>
+  <h1 class="page-title">Edit brief</h1>
+  <p class="lede">Say how you want the recording edited, in your own words. The recorder adds the files, the timings and the house style, writes the handoff and sends it to <span id="editorName"></span>.</p>
+
+  <div id="none" class="panel" hidden>
+    <p class="empty">No recordings yet. Record something and its edit brief opens here.</p>
+  </div>
+
+  <div id="workspace" class="columns" hidden>
+    <div class="stack">
+      <section class="panel">
+        <header>
+          <h2 class="section-heading">Recording</h2>
+          <span id="markerCount" class="pill"></span>
+        </header>
+        <label class="field" id="recordingField">Which recording<select id="recording"></select></label>
+        <dl id="facts" class="facts numerals"></dl>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-heading">How should it be edited?</h2>
+        <textarea id="notes" rows="7" placeholder="For example: keep only the invoice approval flow, zoom in when I open the line items, 60 seconds for LinkedIn with captions."></textarea>
+        <p id="picked" class="meta hint" role="status"></p>
+        <span class="label">Common edits</span>
+        <div id="edits" class="choices"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-heading">Output</h2>
+        <label class="field">Working title<input id="title" type="text" placeholder="Optional"></label>
+        <div class="fields">
+          <label class="field">Where it is going<select id="destination"></select></label>
+          <label class="field">Shape<select id="shape"></select></label>
+          <label class="field">Length<select id="length"></select></label>
+        </div>
+        <span class="label">Include in the handoff</span>
+        <div class="choices">
+          <label class="check"><input id="includeTimeline" type="checkbox"> Timeline of pages, tabs and apps</label>
+          <label class="check"><input id="includeClicks" type="checkbox"> Where I clicked, for zooms</label>
+          <label class="check"><input id="includeNotes" type="checkbox"> My notes from Notion</label>
+          <label class="check"><input id="includeHouseStyle" type="checkbox"> Briefcase house style</label>
+        </div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="panel">
+        <header>
+          <h2 class="section-heading">Send to <span class="editorName"></span></h2>
+          <span id="bridgeStatus" class="pill">Checking</span>
+        </header>
+        <p id="bridgeDetail" class="meta hint"></p>
+        <p id="toolWarning" class="notice warning" hidden></p>
+        <div id="bridgeSetup" class="setup" hidden>
+          <p class="meta hint">The recorder reaches <span class="editorName"></span> through a small helper on this Mac. Set it up once: in Terminal, go to the recorder's folder and run this, then press Check again.</p>
+          <code id="setupCommand"></code>
+          <div class="actions">
+            <button id="copySetup">Copy</button>
+            <button id="checkBridge">Check again</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="send" class="primary" disabled>Send</button>
+          <button id="stopRun" hidden>Stop</button>
+          <span id="runStatus" class="meta" role="status"></span>
+        </div>
+        <pre id="runLog" hidden></pre>
+      </section>
+
+      <section class="panel">
+        <header>
+          <h2 class="section-heading">Handoff prompt</h2>
+          <span class="pill info" id="editorPill"></span>
+        </header>
+        <pre id="prompt"></pre>
+        <div class="actions">
+          <button id="copy">Copy prompt</button>
+          <button id="save">Save beside the recording</button>
+          <span id="feedback" class="meta" role="status"></span>
+        </div>
+        <details class="terminal">
+          <summary class="label">Run it from Terminal instead</summary>
+          <div>
+            <label class="field"><span id="commandLabel"></span><input id="command" type="text" spellcheck="false" autocomplete="off" placeholder="The command you run, with {brief} where the brief file goes"></label>
+            <p class="meta hint">{brief} is the saved brief file, {recording} is the video, {folder} is the folder they are in and {prompt} is the whole prompt as text. Copying saves the brief beside the recording first.</p>
+            <div class="actions">
+              <button id="copyCommand">Copy command</button>
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="fonts.js"></script>
+<script src="settings.js"></script>
+<script src="handoff-prompt.js"></script>
+<script src="handoff.js"></script>
+</body>
+</html>

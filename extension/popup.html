@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Briefcase recorder</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  body { width: 340px; padding: 12px 16px 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  h1 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .stack { display: grid; gap: 8px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .notice { margin-bottom: 12px; }
+  .hint { margin: 0; }
+  section, details { display: grid; gap: 8px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--bc-line); }
+  details > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    list-style: none; cursor: pointer; border-radius: var(--bc-radius-control);
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details > summary::after { content: '+'; font: 500 14px/1 var(--bc-font-mono); color: var(--bc-text-muted); }
+  details[open] > summary::after { content: '−'; }
+  details > .stack { margin-top: 8px; }
+  #status.live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--bc-coral); }
+  #live { margin-bottom: 8px; }
+  .clock {
+    display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 12px 0 4px;
+    font: 600 44px/1 var(--bc-font-display); letter-spacing: -0.03em;
+  }
+  .clock small { font: 400 13px/1.4 var(--bc-font-body); letter-spacing: 0; color: var(--bc-text-muted); }
+  #clockNote { text-align: center; margin: 0 0 8px; min-height: 17px; }
+  textarea { min-height: 68px; }
+</style>
+</head>
+<body>
+<header>
+  <picture>
+    <source srcset="brand/briefcase-lockup-white.svg" media="(prefers-color-scheme: dark)">
+    <img class="lockup" src="brand/briefcase-lockup-ink.svg" alt="Briefcase" width="104" height="18">
+  </picture>
+  <span id="status" class="pill numerals">Ready</span>
+</header>
+
+<h1>Briefcase recorder</h1>
+
+<div id="permission" class="notice warning" hidden>
+  <p>Camera and microphone access has not been allowed yet.</p>
+  <button id="allow">Allow camera and microphone</button>
+</div>
+<p id="error" class="notice" hidden></p>
+
+<div id="live" class="stack" hidden>
+  <div class="clock numerals" role="timer" aria-live="off"><span id="clock">0:00</span><small id="clockLimit"></small></div>
+  <p id="clockNote" class="meta"></p>
+  <div class="pair">
+    <button id="pause">Pause</button>
+    <button id="stop" class="primary">Stop and save</button>
+  </div>
+  <div class="pair">
+    <button id="restart" class="quiet">Start again</button>
+    <button id="discard" class="quiet">Discard</button>
+  </div>
+</div>
+
+<div id="idle" class="stack">
+  <label class="field">What to record<select id="source"></select></label>
+  <p id="sourceHint" class="meta hint"></p>
+  <button id="record" class="primary block">Start recording</button>
+</div>
+
+<div class="pair" style="margin-top: 8px;">
+  <button id="notes">Notes</button>
+  <button id="brief">Edit brief</button>
+</div>
+
+<section>
+  <label class="field">How should it be edited?
+    <textarea id="intent" rows="3" placeholder="For example: cut the pauses, zoom in on the invoice lines, 60 seconds for LinkedIn with captions."></textarea>
+  </label>
+  <label class="check"><input id="autoSend" type="checkbox"> <span>Send it to <span class="editorName"></span> when I stop</span></label>
+  <p id="bridge" class="meta hint"></p>
+</section>
+
+<details id="cameraSection">
+  <summary><span class="label">Camera</span><span id="cameraSummary" class="meta"></span></summary>
+  <div class="stack">
+    <label class="field">Camera
+      <select id="cameraMode">
+        <option value="picture">In the corner of the picture</option>
+        <option value="separate">Saved as a separate file</option>
+        <option value="off">Off</option>
+      </select>
+    </label>
+    <label class="field">Which camera<select id="cameraId"></select></label>
+    <div class="pair">
+      <label class="field">Position
+        <select id="corner">
+          <option value="bottom-right">Bottom right</option>
+          <option value="bottom-left">Bottom left</option>
+          <option value="top-right">Top right</option>
+          <option value="top-left">Top left</option>
+        </select>
+      </label>
+      <label class="field">Size
+        <select id="size">
+          <option value="small">Small</option>
+          <option value="medium">Medium</option>
+          <option value="large">Large</option>
+        </select>
+      </label>
+    </div>
+    <label class="check"><input id="mirror" type="checkbox"> Mirror my camera</label>
+  </div>
+</details>
+
+<details id="soundSection">
+  <summary><span class="label">Sound</span><span id="soundSummary" class="meta"></span></summary>
+  <div class="stack">
+    <label class="field">Microphone<select id="microphoneId"></select></label>
+    <label class="check"><input id="cleanVoice" type="checkbox"> Reduce background noise</label>
+    <label class="check"><input id="captureAudio" type="checkbox"> Record the sound of what I share</label>
+  </div>
+</details>
+
+<details id="pictureSection">
+  <summary><span class="label">Picture</span><span id="pictureSummary" class="meta"></span></summary>
+  <div class="stack">
+    <div class="pair">
+      <label class="field">Quality<select id="quality"></select></label>
+      <label class="field">Smoothness
+        <select id="frameRate">
+          <option value="30">30 fps</option>
+          <option value="60">60 fps</option>
+        </select>
+      </label>
+    </div>
+    <label class="field">Background behind the picture<select id="backdrop"></select></label>
+    <label class="check"><input id="clickRings" type="checkbox"> Show a ring where I click</label>
+  </div>
+</details>
+
+<details id="timerSection">
+  <summary><span class="label">Timer</span><span id="timerSummary" class="meta"></span></summary>
+  <div class="stack">
+    <label class="field">Stop by itself after
+      <select id="timeLimit">
+        <option value="0">No limit</option>
+        <option value="0.5">30 seconds</option>
+        <option value="1">1 minute</option>
+        <option value="1.5">90 seconds</option>
+        <option value="2">2 minutes</option>
+        <option value="3">3 minutes</option>
+        <option value="5">5 minutes</option>
+        <option value="10">10 minutes</option>
+        <option value="15">15 minutes</option>
+      </select>
+    </label>
+    <label class="check"><input id="openBrief" type="checkbox"> Open the edit brief when I stop</label>
+    <p class="meta hint">Option+Shift+R starts and stops. Option+Shift+P pauses.</p>
+  </div>
+</details>
+
+<script src="fonts.js"></script>
+<script src="settings.js"></script>
+<script src="handoff-prompt.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

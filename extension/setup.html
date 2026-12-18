@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Briefcase recorder setup</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  html, body { background: var(--bc-canvas); }
+  main { max-width: 560px; margin: 72px auto; padding: 0 24px; }
+  .lockup { margin-bottom: 40px; }
+  .page-title { margin-bottom: 12px; }
+  .lede { margin: 0 0 24px; color: var(--bc-text-muted); }
+  .panel { padding: 24px; margin-bottom: 16px; }
+  .panel p { margin: 8px 0 16px; color: var(--bc-text-muted); }
+  #result { margin: 16px 0 0; font-weight: 500; color: var(--bc-text); }
+  ol { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; color: var(--bc-text-muted); }
+  ol b { font-weight: 500; color: var(--bc-text); }
+</style>
+</head>
+<body>
+<main>
+  <picture>
+    <source srcset="brand/briefcase-lockup-white.svg" media="(prefers-color-scheme: dark)">
+    <img class="lockup" src="brand/briefcase-lockup-ink.svg" alt="Briefcase" width="132" height="22">
+  </picture>
+  <h1 class="page-title">Recorder</h1>
+  <p class="lede">Record tabs, apps or your whole screen with your camera in the corner, then hand it off for editing.</p>
+
+  <div class="panel">
+    <h2 class="section-heading">Allow your camera and microphone</h2>
+    <p>Chrome asks once. After that the recorder can show your camera on any tab, app or screen.</p>
+    <button id="allow" class="primary">Allow camera and microphone</button>
+    <p id="result"></p>
+  </div>
+
+  <div class="panel">
+    <h2 class="section-heading">How to record</h2>
+    <ol>
+      <li>Click the Briefcase icon in the toolbar and choose what to record: this tab, Chrome as you move between tabs, another app, or everything on your screen.</li>
+      <li>Say how you want it edited, if you already know.</li>
+      <li>Press <b>Start recording</b>, or Option+Shift+R. The icon counts down from 3, then shows the time as it records.</li>
+      <li>Pause with Option+Shift+P. Stop from the icon, or with Option+Shift+R again. The video is saved to your Downloads folder.</li>
+      <li>The edit brief opens with the handoff already written. Check it and send it.</li>
+    </ol>
+    <p>To record other apps or your whole screen, macOS must allow Google Chrome under System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording.</p>
+  </div>
+</main>
+<script src="fonts.js"></script>
+<script src="setup.js"></script>
+</body>
+</html>
