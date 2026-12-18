@@ -10,3 +10,7 @@ demo-files/
 *.zip
 
 .DS_Store
+
+# Combined meeting-brief skills, shared separately from the extension
+claude-meeting-briefs.md
+briefcase-recorder/
