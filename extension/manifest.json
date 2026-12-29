@@ -1,16 +1,19 @@
 {
   "manifest_version": 3,
   "name": "Briefcase recorder",
-  "version": "1.3.0",
-  "description": "Record tabs, apps or your whole screen with your camera, then hand the recording to Astra for editing.",
+  "version": "1.4.0",
+  "description": "Record tabs, apps or your whole screen with your camera, draw and blur as you go, then hand the recording to Astra for editing.",
   "permissions": [
     "activeTab",
     "tabCapture",
     "offscreen",
     "downloads",
+    "downloads.open",
     "storage",
     "scripting",
-    "nativeMessaging"
+    "nativeMessaging",
+    "notifications",
+    "power"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -61,6 +64,18 @@
         "default": "Alt+Shift+Left"
       },
       "description": "Notes: previous section"
+    },
+    "toggle-mute": {
+      "description": "Mute or unmute the microphone"
+    },
+    "add-marker": {
+      "description": "Mark this moment for the editor"
+    },
+    "toggle-draw": {
+      "description": "Draw on the page"
+    },
+    "toggle-blur": {
+      "description": "Blur parts of the page"
     }
   },
   "icons": {

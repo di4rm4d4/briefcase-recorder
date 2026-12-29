@@ -1,6 +1,6 @@
 // Shared by the service worker, the popup and the notes window.
 
-const SETTINGS_VERSION = 2
+const SETTINGS_VERSION = 5
 
 const DEFAULT_SETTINGS = {
   source: 'browser',
@@ -9,13 +9,17 @@ const DEFAULT_SETTINGS = {
   microphoneId: '',
   captureAudio: true,
   cleanVoice: true,
-  corner: 'bottom-right',
+  corner: 'top-right',
   size: 'medium',
   mirror: true,
   backdrop: 'none',
-  quality: '1080',
+  quality: '2160',
   frameRate: 30,
   clickRings: false,
+  pointerHighlight: false,
+  showKeys: false,
+  autoZoom: false,
+  pageControls: true,
   timeLimit: 0,
   openBrief: true,
   autoSend: false,
@@ -64,6 +68,12 @@ function isChromeSource(source) {
   return source === 'tab' || source === 'browser'
 }
 
+// Zooming in on clicks needs to know where the clicks are. The recorder learns that from
+// Chrome pages, so a take of another app's window cannot zoom.
+function canZoom(source) {
+  return source === 'tab' || source === 'browser' || source === 'screen'
+}
+
 // Time on the recording itself: the clock stops while the recording is paused.
 function elapsedMilliseconds(recording, now = Date.now()) {
   if (!recording || !recording.startedAt) return 0
@@ -98,6 +108,10 @@ function migrateSettings(stored) {
     if (stored.cameraMode === undefined && stored.cameraOn === false) settings.cameraMode = 'off'
     if (stored.captureAudio === undefined && stored.tabAudio === false) settings.captureAudio = false
   }
+  // Until version 3 the camera started in the bottom right, where it covered totals and buttons.
+  if ((stored.settingsVersion || 1) < 3 && stored.corner === 'bottom-right') settings.corner = 'top-right'
+  // Until version 4 recordings started at 1080p, which keeps about a third of the pixels a Retina screen shows.
+  if ((stored.settingsVersion || 1) < 4 && stored.quality === '1080') settings.quality = '2160'
   if (!SOURCES.some((source) => source.id === settings.source)) settings.source = DEFAULT_SETTINGS.source
   if (!QUALITIES[settings.quality]) settings.quality = DEFAULT_SETTINGS.quality
   if (!BACKDROPS[settings.backdrop]) settings.backdrop = DEFAULT_SETTINGS.backdrop
@@ -121,5 +135,5 @@ async function loadSettings() {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { DEFAULT_SETTINGS, SOURCES, QUALITIES, BACKDROPS, elapsedMilliseconds, formatElapsed, badgeClock, migrateSettings, isChromeSource }
+  module.exports = { DEFAULT_SETTINGS, SOURCES, QUALITIES, BACKDROPS, elapsedMilliseconds, formatElapsed, badgeClock, migrateSettings, isChromeSource, canZoom }
 }

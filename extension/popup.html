@@ -31,6 +31,15 @@
   .clock small { font: 400 13px/1.4 var(--bc-font-body); letter-spacing: 0; color: var(--bc-text-muted); }
   #clockNote { text-align: center; margin: 0 0 8px; min-height: 17px; }
   textarea { min-height: 68px; }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .trio button { padding: 0 4px; }
+  .mic { display: flex; align-items: center; gap: 8px; min-height: 17px; }
+  .mic .meta { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meter { flex: none; width: 96px; height: 6px; border-radius: 3px; background: var(--bc-tonal); overflow: hidden; }
+  .meter i { display: block; width: 100%; height: 100%; background: var(--bc-accent); transform-origin: left; transform: scaleX(0); transition: transform 80ms linear; }
+  .notice .row { display: flex; gap: 8px; margin-top: 8px; }
+  .tools button { padding: 0 4px; }
+  .tools .wide { grid-column: 1 / -1; }
 </style>
 </head>
 <body>
@@ -49,6 +58,13 @@
   <button id="allow">Allow camera and microphone</button>
 </div>
 <p id="error" class="notice" hidden></p>
+<div id="stranded" class="notice warning" hidden>
+  <p id="strandedText"></p>
+  <div class="row">
+    <button id="recover">Save to Downloads</button>
+    <button id="forget" class="quiet">Delete</button>
+  </div>
+</div>
 
 <div id="live" class="stack" hidden>
   <div class="clock numerals" role="timer" aria-live="off"><span id="clock">0:00</span><small id="clockLimit"></small></div>
@@ -57,21 +73,33 @@
     <button id="pause">Pause</button>
     <button id="stop" class="primary">Stop and save</button>
   </div>
+  <div class="pair tools">
+    <button id="mute">Mute microphone</button>
+    <button id="mark">Mark this moment</button>
+    <button id="draw">Draw on the page</button>
+    <button id="blur">Blur something</button>
+  </div>
   <div class="pair">
     <button id="restart" class="quiet">Start again</button>
     <button id="discard" class="quiet">Discard</button>
   </div>
+  <p id="quiet" class="notice warning" hidden>Nothing has been heard from your microphone yet. If you are speaking, stop and check which microphone is chosen under Sound.</p>
 </div>
 
 <div id="idle" class="stack">
   <label class="field">What to record<select id="source"></select></label>
   <p id="sourceHint" class="meta hint"></p>
   <button id="record" class="primary block">Start recording</button>
+  <div id="micCheck" class="mic" hidden>
+    <span id="micName" class="meta"></span>
+    <span class="meter" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100"><i id="micLevel"></i></span>
+  </div>
 </div>
 
-<div class="pair" style="margin-top: 8px;">
+<div class="trio">
   <button id="notes">Notes</button>
   <button id="brief">Edit brief</button>
+  <button id="library">Recordings</button>
 </div>
 
 <section>
@@ -136,7 +164,18 @@
       </label>
     </div>
     <label class="field">Background behind the picture<select id="backdrop"></select></label>
+  </div>
+</details>
+
+<details id="toolsSection">
+  <summary><span class="label">Pointer and tools</span><span id="toolsSummary" class="meta"></span></summary>
+  <div class="stack">
+    <label class="check"><input id="pageControls" type="checkbox"> Put the controls on the page</label>
+    <label class="check"><input id="pointerHighlight" type="checkbox"> Highlight my pointer</label>
     <label class="check"><input id="clickRings" type="checkbox"> Show a ring where I click</label>
+    <label class="check"><input id="showKeys" type="checkbox"> Show the shortcuts I press</label>
+    <label class="check"><input id="autoZoom" type="checkbox"> Zoom in where I click</label>
+    <p id="toolsHint" class="meta hint"></p>
   </div>
 </details>
 
@@ -157,7 +196,7 @@
       </select>
     </label>
     <label class="check"><input id="openBrief" type="checkbox"> Open the edit brief when I stop</label>
-    <p class="meta hint">Option+Shift+R starts and stops. Option+Shift+P pauses.</p>
+    <p class="meta hint">Option+Shift+R starts and stops. Option+Shift+P pauses. The screen stays awake while you record.</p>
   </div>
 </details>
 

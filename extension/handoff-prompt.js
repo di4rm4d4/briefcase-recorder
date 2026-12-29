@@ -202,7 +202,8 @@ function formatClock(milliseconds) {
 
 function formatSize(bytes) {
   if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(2)} GB`
-  return `${(bytes / 1_000_000).toFixed(1)} MB`
+  if (bytes >= 100_000) return `${(bytes / 1_000_000).toFixed(1)} MB`
+  return `${Math.round(bytes / 1000)} KB`
 }
 
 function formatRecordedAt(timestamp) {
@@ -255,17 +256,36 @@ function describePicture(recording) {
     tab: 'One Chrome tab.',
   }
   const backdrop = recording.backdrop && recording.backdrop !== 'none' ? recording.backdrop : ''
-  if (!backdrop) return kinds[surface]
-  return `${kinds[surface]} It sits on a plain ${backdrop} background with rounded corners, a little in from every edge. Treat the inner picture as the content in any crop or zoom.`
+  const parts = [kinds[surface]]
+  if (backdrop) {
+    parts.push(`It sits on a plain ${backdrop} background with rounded corners, a little in from every edge. Treat the inner picture as the content in any crop or zoom.`)
+  }
+  if (recording.zoom) {
+    parts.push('The recorder already moves in on each click and eases back out, so the zooms are part of the picture. Do not add more on top of them unless the brief asks.')
+  }
+  if (recording.blurred) {
+    parts.push('The presenter blurred parts of the page on purpose while recording. Leave them blurred, and check that nothing they cover shows through in any frame you keep.')
+  }
+  if (recording.controls) {
+    parts.push("The recorder's own controls, a small dark bar in a bottom corner, are in the picture whenever the presenter brought them up: look around each pause, drawing and blur. Crop or cut round them where they distract.")
+  }
+  if (recording.recovered) {
+    parts.push('This file was recovered after the recorder was interrupted, so it may end abruptly and the timings below may stop before the end.')
+  }
+  return parts.join(' ')
 }
 
 function describeSound(recording) {
   const surface = recordingSurface(recording)
   const shared = surface === 'tab' || surface === 'browser' ? "the tab's own sound" : "the computer's own sound"
+  // The recorder listens to the microphone as it records. Nothing heard at all usually means the wrong one was chosen.
+  const silent = recording.hasMicrophone && recording.microphoneHeard === false
+    ? ' The recorder heard nothing from the microphone during the take, so check for a voice before doing anything that depends on one.'
+    : ''
   if (recording.hasMicrophone && hasCaptureSound(recording)) {
-    return `Voice from the microphone and ${shared}, mixed into one track. They cannot be separated.`
+    return `Voice from the microphone and ${shared}, mixed into one track. They cannot be separated.${silent}`
   }
-  if (recording.hasMicrophone) return 'Voice from the microphone only.'
+  if (recording.hasMicrophone) return `Voice from the microphone only.${silent}`
   if (hasCaptureSound(recording)) return `${shared.charAt(0).toUpperCase()}${shared.slice(1)} only. There is no voice track.`
   return 'No sound was recorded.'
 }
@@ -293,11 +313,13 @@ function describeCamera(recording) {
   }
   const across = Math.round((camera.across ?? camera.diameter / recording.viewport.height) * 100)
   const inset = Math.round((camera.inset ?? camera.margin / recording.viewport.height) * 100)
+  const moved = (recording.markers ?? []).some((marker) => marker.kind === 'camera')
   return [
-    `The presenter's camera is part of the picture: a circle in the ${corner} corner, about ${across}% of the frame height across and ${inset}% in from the edges.`,
+    `The presenter's camera is part of the picture: a circle ${moved ? 'that starts in' : 'in'} the ${corner} corner, about ${across}% of the frame height across and ${inset}% in from the edges.`,
+    moved ? 'The presenter moved it during the take. The timeline says when and to which corner.' : '',
     'It is baked into the recording, so it cannot be moved, resized or removed.',
     'In any crop or zoom, keep the whole circle in frame or leave it out completely. Never cut through it.',
-  ].join(' ')
+  ].filter(Boolean).join(' ')
 }
 
 function recordingPath(recording) {
@@ -318,10 +340,17 @@ function timelineLines(recording) {
     if (marker.kind === 'away') return [`- ${at} Leaves Chrome for another app`]
     if (marker.kind === 'back') return [`- ${at} Back in Chrome on ${marker.address || 'a tab'}`]
     if (marker.kind === 'pause') return [`- ${at} The recording was paused and resumed here. Expect a jump in the picture and the sound.`]
+    if (marker.kind === 'flag') return [`- ${at} The presenter marked this moment. Look closely either side of it: it usually means a mistake to cut or a point to keep.`]
+    if (marker.kind === 'draw') return [`- ${at} Starts drawing on the page. Keep the drawing on screen long enough to be read.`]
+    if (marker.kind === 'blur') return [`- ${at} Blurs part of the page from here on`]
+    if (marker.kind === 'mute') return [`- ${at} Microphone muted by the presenter`]
+    if (marker.kind === 'unmute') return [`- ${at} Microphone back on`]
+    if (marker.kind === 'camera') return [`- ${at} Camera moved to the ${String(marker.corner).replace('-', ' ')} corner`]
     if (marker.kind === 'keys') {
       shortcuts += 1
       return shortcuts > MAX_LISTED_SHORTCUTS ? [] : [`- ${at} Presses ${marker.keys}`]
     }
+    if (marker.kind !== 'page') return []
     const verb = marker.time === 0 ? 'Recording starts on' : 'Page changes to'
     return [`- ${at} ${verb} ${marker.address}`]
   })
@@ -334,6 +363,16 @@ function clickLines(recording) {
     .map((marker) => `- ${formatClock(marker.time)} at ${Math.round(marker.x * 100)}% across, ${Math.round(marker.y * 100)}% down`)
   if (clicks.length > MAX_LISTED_CLICKS) lines.push(`- and ${clicks.length - MAX_LISTED_CLICKS} more after this`)
   return lines
+}
+
+function clickNote(recording) {
+  const where = recordingSurface(recording) === 'screen'
+    ? 'Where the presenter clicked inside Chrome, measured across and down the whole screen. Clicks in other apps are not listed.'
+    : `Where the presenter clicked, measured across and down the page${recording.zoom ? '' : ' as it appears in the picture'}.`
+  if (recording.zoom) {
+    return `${where} The picture is already zoomed in around each of these, so the positions are those on the full page, not in the zoomed frame. Use them to follow what is being shown.`
+  }
+  return `${where} Use them to choose what to zoom in on and when.`
 }
 
 function notesLines(notes) {
@@ -398,9 +437,7 @@ function buildHandoffPrompt(recording, brief) {
   if (clicks.length > 0) {
     lines.push(
       '## Clicks',
-      recordingSurface(recording) === 'screen'
-        ? 'Where the presenter clicked inside Chrome, measured across and down the whole picture. Clicks in other apps are not listed. Use them to choose what to zoom in on and when.'
-        : 'Where the presenter clicked, measured across and down the page as it appears in the picture. Use them to choose what to zoom in on and when.',
+      clickNote(recording),
       ...clicks,
       ''
     )

@@ -1,6 +1,7 @@
 // Runs in the tab being recorded. It tells the recorder where the presenter clicks and
 // which keyboard shortcuts they press, so the editor knows where to zoom. Ordinary
-// typing is never read. It can also draw a ring on each click.
+// typing is never read: at most the recorder is told that a key was pressed, not which.
+// It can also draw a ring on each click.
 ;(() => {
   if (globalThis.tabCameraRecorderTracker) {
     globalThis.tabCameraRecorderTracker.active = true
@@ -10,10 +11,20 @@
   globalThis.tabCameraRecorderTracker = tracker
 
   const MINIMUM_GAP = 150
+  const ACTIVITY_GAP = 700
   const RING_SIZE = 44
   const MODIFIER_KEYS = ['Meta', 'Control', 'Alt', 'Shift', 'CapsLock', 'Fn']
   let lastPointer = 0
+  let lastActivity = 0
   let rings = false
+  let zoom = false
+
+  // Clicks on the recorder's own controls, and clicks that draw or blur, are not part of the demo.
+  function ownEvent(event) {
+    const stage = globalThis.briefcaseRecorderStage
+    if (stage && (stage.busy() || stage.owns(event))) return true
+    return Boolean(event.target && event.target.closest && event.target.closest('[data-briefcase-recorder]'))
+  }
 
   function send(message) {
     try {
@@ -65,7 +76,7 @@
   window.addEventListener(
     'pointerdown',
     (event) => {
-      if (!tracker.active || !event.isPrimary) return
+      if (!tracker.active || !event.isPrimary || ownEvent(event)) return
       const now = Date.now()
       if (now - lastPointer < MINIMUM_GAP) return
       lastPointer = now
@@ -85,19 +96,30 @@
   window.addEventListener(
     'keydown',
     (event) => {
-      if (!tracker.active || event.repeat || MODIFIER_KEYS.includes(event.key)) return
-      if (!event.metaKey && !event.ctrlKey && !event.altKey) return
+      if (!tracker.active || MODIFIER_KEYS.includes(event.key)) return
+      const stage = globalThis.briefcaseRecorderStage
+      if (stage && stage.isHotkey(event)) return
+      // Typing keeps the zoom where it is, without saying what was typed.
+      const now = Date.now()
+      if (zoom && now - lastActivity > ACTIVITY_GAP) {
+        lastActivity = now
+        send({ type: 'activity' })
+      }
+      if (event.repeat || (!event.metaKey && !event.ctrlKey && !event.altKey)) return
       send({ type: 'keys', keys: shortcutName(event) })
     },
     true
   )
 
-  chrome.storage.local.get({ clickRings: false }).then((stored) => {
+  chrome.storage.local.get({ clickRings: false, autoZoom: false }).then((stored) => {
     rings = stored.clickRings
+    zoom = stored.autoZoom
   })
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.clickRings) rings = changes.clickRings.newValue
+    if (area !== 'local') return
+    if (changes.clickRings) rings = changes.clickRings.newValue
+    if (changes.autoZoom) zoom = changes.autoZoom.newValue
   })
 
   chrome.runtime.onMessage.addListener((message) => {

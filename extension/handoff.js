@@ -78,10 +78,12 @@ function markerSummary() {
   const pages = count(['page', 'tab', 'back'])
   const sections = count(['section', 'step'])
   const clicks = count(['click'])
+  const flags = count(['flag'])
   const parts = []
   if (pages > 0) parts.push(countLabel(pages, 'page', 'pages'))
   if (sections > 0) parts.push(countLabel(sections, 'notes section', 'notes sections'))
   if (clicks > 0) parts.push(countLabel(clicks, 'click', 'clicks'))
+  if (flags > 0) parts.push(countLabel(flags, 'mark', 'marks'))
   return parts.length > 0 ? `${parts.join(', ')} timed` : 'No timings'
 }
 
@@ -343,7 +345,8 @@ function buildForm() {
 }
 
 function recordingLabel(candidate) {
-  const page = candidate.page && candidate.page.title ? ` · ${candidate.page.title}` : ''
+  const name = candidate.title || (candidate.page && candidate.page.title) || ''
+  const page = name ? ` · ${name}` : ''
   return `${formatRecordedAt(candidate.recordedAt)} · ${formatClock(candidate.durationMilliseconds)}${page}`
 }
 
